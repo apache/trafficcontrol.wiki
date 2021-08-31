@@ -8,6 +8,15 @@ Wiki
 ----
 This wiki is for documenting process and practices of the project.
 
+### Wiki Page Guidelines
+When creating or editing wiki pages, consult these guidelines.
+
+#### Page Naming
+- Leave hierarchy names such as “Traffic Ops” out of titles since this is implied by hierarchy above the section and there is no need to repeat it.
+- Start section names with a noun that is most related to the topic, instead of action verbs, e.g. "Access Control" is preferred over "Controlling Access".
+- Key words in section titles are critical to making search easier, e.g. "Access Control and Tenancy" is preferred over just "Access Control" (where appropriate).
+- Review existing section names for established patterns before creating new ones.
+
 Official Documentation
 ----------------------
 The official documentation (housed in [`/docs`](https://github.com/apache/trafficcontrol/tree/master/docs)) is for documenting the software itself, how to use it, how to configure it, etc.
