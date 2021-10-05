@@ -75,11 +75,13 @@ For each <abbr title="Release Candidate">RC</abbr>, the <abbr title="Release Man
     Where `KEYID` contains the ID of the GPG key to be used to sign the new tag.
 
     This script will automate the following high level steps:
-        1. Checkout the repository to `/tmp/trafficcontrol`
-        1. Create a new release branch, or use an existing branch for managing the release if one already exists
-        1. Tag the release with the release nnumber option given (e.g. `RELEASE-3.1.0-RC0`)
-        1. Update the VERSION file according to the parameters given and commit it
-        1. Push the new release (or tag the existing) upstream to the public Apache Traffic Control repository
+
+      1. Checkout the repository to `/tmp/trafficcontrol`
+      1. Create a new release branch, or use an existing branch for managing the release if one already exists
+      1. Tag the release with the release nnumber option given (e.g. `RELEASE-3.1.0-RC0`)
+      1. Update the VERSION file according to the parameters given and commit it
+      1. Push the new release (or tag the existing) upstream to the public Apache Traffic Control repository
+
 1. Once the tag is pushed, verify it like so:
     ```bash
     # Note this assumes the name of the https://github.com/apache/trafficcontrol
