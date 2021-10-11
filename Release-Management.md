@@ -279,11 +279,13 @@ Regards,
     Update the news, releases, and default profiles on [the project website](https://trafficcontrol.apache.org/) via the [apache/trafficcontrol-website](https://github.com/apache/trafficcontrol-website) repository, on the `asf-site` branch.
 
     Activate the documentation build on ReadTheDocs - or ask someone with access to do so for you (e.g. [ocket8888](mailto:ocket8888@apache.org)) or to give you access so that you can do it yourself.
-	If doing it yourself:
-	    1. [Login to ReadTheDocs or register for an account](https://readthedocs.org/accounts/login/).
-		1. Contact one of the <abbr title="Project Management Committee">PMC</abbr> members to add your user to the Traffic Control docs project.
-		1. Click `Versions` from the top menu.
-		1. Find your version in the list of inactive versions, click "Edit", and activate the version. The version should be built and made available in a few minutes.
+      If doing it yourself:
+
+      1. [Login to ReadTheDocs or register for an account](https://readthedocs.org/accounts/login/).
+
+          1. Contact one of the <abbr title="Project Management Committee">PMC</abbr> members to add your user to the Traffic Control docs project.
+          1. Click `Versions` from the top menu.
+          1. Find your version in the list of inactive versions, click "Edit", and activate the version. The version should be built and made available in a few minutes.
 1. Send the announcement email, detailed below.
 1. Update [the SECURITY.md file on master](https://github.com/apache/trafficcontrol/blob/master/SECURITY.md) for the latest release. Generally, we support the latest minor version of the latest two major versions. For example, see [PR #4805](https://github.com/apache/trafficcontrol/pull/4805).
 
