@@ -16,7 +16,8 @@ Before beginning the process of creating a release candidate for the first time,
 
 - [`gpg`](https://www.gnupg.org/)
 - [`svn`](https://subversion.apache.org/)
-- `sha1sum` - Comes with most Linux distributions by default, Mac/OSX users should install [`md5sha1sum`](http://mac.freecode.com/projects/md5sha1sum) (e.g. `brew install md5sha1sum`)
+- `b2sum` - Comes with most Linux distributions by default, Mac/OSX users should install the [`coreutils`](https://www.gnu.org/software/coreutils) HomeBrew package: `brew install coreutils`
+- `sha512sum` - Comes with most Linux distributions by default, Mac/OSX users should install the [`coreutils`](https://www.gnu.org/software/coreutils) HomeBrew package: `brew install coreutils`
 - [`perl`](https://www.perl.org/) version 5.x
 
 Pre-Release
@@ -173,7 +174,8 @@ Now everything is in place so that a <abbr title="Release Candidate">RC</abbr> c
 
     ```bash
     gpg --armor --detach-sig apache-trafficcontrol-3.1.0.tar.gz
-    shasum -a512 apache-trafficcontrol-3.1.0.tar.gz > apache-trafficcontrol-3.1.0.tar.gz.sha512
+    b2sum apache-trafficcontrol-3.1.0.tar.gz > apache-trafficcontrol-3.1.0.tar.gz.b2
+    sha512sum apache-trafficcontrol-3.1.0.tar.gz > apache-trafficcontrol-3.1.0.tar.gz.sha512
 	```
 1. Post the new <abbr title="Release Candidate">RC</abbr> to the Apache distribution repo under "development". Once the vote passes, the tarball should be renamed and uploaded under "release". Nothing else other than the filename may change- the release signatures must match the voted on signatures exactly. 
 
@@ -184,7 +186,7 @@ Now everything is in place so that a <abbr title="Release Candidate">RC</abbr> c
     svn co -N https://dist.apache.org/repos/dist/dev/trafficcontrol
 	cd trafficcontrol
     mkdir -p 3.1.0/RC0
-    mv /path/to/apache-trafficcontrol-3.1.0.tar.gz.* ./3.1.0/RC0 # Should be 3 files: tgz, sha512, asc
+    mv /path/to/apache-trafficcontrol-3.1.0.tar.gz.* ./3.1.0/RC0 # Should be 3 files: tgz, b2, sha512, asc
     svn add  3.1.0 # (or svn add RC0 if 3.1.0 is already added)
     svn status   # Confirm files are added to working area
     svn commit --username "$ASF_USERNAME" -m "apache-trafficcontrol-3.1.0-RC0"
@@ -195,37 +197,44 @@ Now everything is in place so that a <abbr title="Release Candidate">RC</abbr> c
 ##### Vote Email Template
 ```email
 To: dev@trafficcontrol.apache.org
-Subject: [VOTE] Release Apache Traffic Control {{version}}-RC{{RC Number}}
+Subject: [VOTE] Release Apache Traffic Control {{ATC Version}}-RC{{RC Number}}
 
 Hello All,
 
-I've prepared a release for v{{version}}-RC{{RC Number}}
+I've prepared a release for {{ATC Version}}-RC{{RC Number}}. Changes since RELEASE-{{Previous ATC Version}}:
 
-The vote is open for at least 72 hours and passes if a majority of at least 3 +1 PMC votes are cast.
+	https://github.com/apache/trafficcontrol/compare/RELEASE-{{Previous ATC Version}}...RELEASE-{{ATC Version}}-RC{{RC Number}}
+	https://github.com/apache/trafficcontrol/blob/RELEASE-{{ATC Version}}-RC{{RC Number}}/CHANGELOG.md
 
-[ ] +1 Approve the release
+The artifacts are available for download at:
 
-[ ] -1 Do not release this package because ...
+	https://dist.apache.org/repos/dist/dev/trafficcontrol/{{ATC Version}}/RC{{RC Number}}/
 
-Changes since {{Previous released version}}:
-https://github.com/apache/trafficcontrol/compare/{{Previous released version}}...RELEASE-{{version}}-RC{{RC Number}}
+BLAKE2 checksum:
+{{BLAKE2 Checksum}}
 
-This corresponds to git:
-Hash: {{Commit Hash}}
-Tag: RELEASE-{{version}}-RC{{RC Number}}
+SHA512 checksum:
+{{SHA512 Checksum}}
 
-Which can be verified with the following: git tag -v RELEASE-{{version}}-RC{{RC Number}}
+This corresponds to git refs:
 
-My code signing key is available here:
-http://keys.gnupg.net/pks/lookup?search=0x{{Your GPG key ID}}&op=vindex
+	Hash: {{Commit Hash}}
+	Tag: RELEASE-{{ATC Version}}-RC{{RC Number}}
+
+Which can be verified with the following command:
+
+	$ git tag -v RELEASE-{{ATC Version}}-RC{{RC Number}}
+
+All code signing keys are available here:
+
+	https://dist.apache.org/repos/dist/release/trafficcontrol/KEYS
 
 Make sure you refresh from a key server to get all relevant signatures.
 
-The source .tgz file, pgp signature (.asc signed with my key from
-above), and sha512 checksums are provided here:
-
-https://dist.apache.org/repos/dist/dev/trafficcontrol/{{version}}/RC{{RC Number}}
-
+The vote is open until 22:00 UTC on Wednesday, September 8 and passes if a majority of at least 3 +1 PMC votes are cast.
+	[ ] +1 approve
+	[ ] +0 no opinion
+	[ ] -1 disapprove (and reason why)
 
 Thanks!
 {{Your Name}} {{Your Email Address}}
@@ -270,7 +279,7 @@ Regards,
     svn co http://dist.apache.org/repos/dist/release/trafficcontrol/
     cd trafficcontrol
     mkdir 3.1.0
-	cp /path/to/apache-trafficcontrol-3.1.0.tar.gz* ./3.1.0/ # should be three files: .tar.gz, .tar.gz.asc, and .tar.gz.sha512
+	cp /path/to/apache-trafficcontrol-3.1.0.tar.gz* ./3.1.0/ # should be four files: .tar.gz, .tar.gz.asc, .tar.gz.b2, and .tar.gz.sha512
     svn add 3.1.0
     svn delete 3.0.2 # if necessary
     svn status
