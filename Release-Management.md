@@ -160,6 +160,17 @@ For each <abbr title="Release Candidate">RC</abbr>, the <abbr title="Release Man
     ```
     At this point, it was necessary to recreate the tag for the <abbr title="Release Candidate">RC</abbr>.
 
+1. From the release candidate tag, remove `go.mod` (see [apache/trafficcontrol#4380](https://github.com/apache/trafficcontrol/issues/4380) for an explanation of why to do this) and make a tag for the [`github.com/apache/trafficcontrol` Go module](https://pkg.go.dev/github.com/apache/trafficcontrol) (e.g., if the RC tag is `RELEASE-3.1.0-RC1`, the Go module tag should be `v3.1.0-rc1`)
+   ```shell
+   git checkout RELEASE-3.1.0-RC1
+   git rm go.mod
+   git commit -m 'Remove go.mod to make v3.1.0-rc1 importable'
+   git tag -s v3.1.0-rc1
+   git push apache v3.1.0-rc1
+   ```
+
+1. Publish the new Go module version by going to https://pkg.go.dev/github.com/apache/trafficcontrol@v3.1.0-rc1 and clicking the *Request "github.com/apache/trafficcontrol@v3.1.0-rc1"* button.
+
 #### 2. Create Release Candidate
 Now everything is in place so that a <abbr title="Release Candidate">RC</abbr> can be crafted from the new tag and branch.
 
@@ -274,6 +285,16 @@ Regards,
 1. Confirm one last time that there are no [critical issues](https://github.com/apache/trafficcontrol/labels/critical).
 1. Create or Update release notes (GitHub) using the version notes in CHANGELOG.md.
 1. Create a new release on Github using the `misc/release.pl` script.
+1. From the release tag, remove `go.mod` (see [apache/trafficcontrol#4380](https://github.com/apache/trafficcontrol/issues/4380) for an explanation of why to do this) and make a tag for the [`github.com/apache/trafficcontrol` Go module](https://pkg.go.dev/github.com/apache/trafficcontrol) (e.g., if the RC tag is `RELEASE-3.1.0`, the Go module tag should be `v3.1.0`)
+   ```shell
+   git checkout RELEASE-3.1.0
+   git rm go.mod
+   git commit -m 'Remove go.mod to make v3.1.0 importable'
+   git tag -s v3.1.0
+   git push apache v3.1.0
+   ```
+
+1. Publish the new Go module version by going to https://pkg.go.dev/github.com/apache/trafficcontrol@v3.1.0-rc1 and clicking the *Request "github.com/apache/trafficcontrol@v3.1.0-rc1"* button.
 1. Update the release repository at `http://dist.apache.org/repos/dist/release/trafficcontrol/` via SVN. You will want to remove any releases whose branches are no longer under development (supported by the <abbr title="Apache Traffic Control">ATC</abbr> security policy). These will automatically be mirrored, so your actual download links on the website will point to `https://www.apache.org/dyn/closer.cgi/trafficcontrol/{{release}}/{{file}}`.
     ```bash
     svn co http://dist.apache.org/repos/dist/release/trafficcontrol/
