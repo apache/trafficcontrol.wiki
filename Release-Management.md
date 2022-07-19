@@ -51,7 +51,10 @@ For each <abbr title="Release Candidate">RC</abbr>, the <abbr title="Release Man
 #### 1. Prepare Release Build and Branch
 1. Update the CHANGELOG.md file on the master branch, commit, and push.
     - The current top-level "[unreleased]" section header should be changed to the version number of the release for which the candidate is being made and the date at which its branch was cut e.g. "## [3.1.0] - 2018-10-30"
-    - At the bottom, update the "[unreleased]" link to e.g. "[3.1.0]: https://github.com/apache/trafficcontrol/compare/RELEASE-3.0.0...RELEASE-3.1.0". This link shows a "diff" between the new and prior versions.
+    - At the bottom, update the "[unreleased]" link to e.g. "[3.1.0]: https://github.com/apache/trafficcontrol/compare
+/RELEASE-3.0.0...RELEASE-3.1.0". This link shows a "diff" between the new and prior versions.
+1. Update SECURITY.md to reflect the supported ATC versions
+    - We support only the latest _minor_ release of the last two _major_ releases.
 1. Update Traffic Router `pom.xml` files on the master branch to the new version. For an example, see [commit `c1d901e`](https://github.com/apache/trafficcontrol/commit/c1d901ea444820647ca26b4f8528f43419520294)
 1. Verify that the `VERSION` file in the repository's root on the master branch matches the version you want to release. If it doesn't already match, then update it.
 1. Create a new branch for the new release (if one does not already exist) e.g. for the 3.1.0 release:
