@@ -56,6 +56,7 @@ For each <abbr title="Release Candidate">RC</abbr>, the <abbr title="Release Man
 1. Update SECURITY.md to reflect the supported ATC versions
     - We support only the latest _minor_ release of the last two _major_ releases.
 1. Update Traffic Router `pom.xml` files on the master branch to the new version. For an example, see [commit `c1d901e`](https://github.com/apache/trafficcontrol/commit/c1d901ea444820647ca26b4f8528f43419520294)
+1. Update Traffic Portals `package.json` and run `npm i --save-dev` to update `package-lock.json`. Also update in `app/src/index.html` the `meta` tag `application-name` to have the correct version.
 1. Verify that the `VERSION` file in the repository's root on the master branch matches the version you want to release. If it doesn't already match, then update it.
 1. Create a new branch for the new release (if one does not already exist) e.g. for the 3.1.0 release:
     ```bash
