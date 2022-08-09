@@ -321,6 +321,7 @@ Regards,
           1. Click `Versions` from the top menu.
           1. Find your version in the list of inactive versions, click "Edit", and activate the version. The version should be built and made available in a few minutes.
 1. Send the announcement email, detailed below.
+1. Draft a new release through GitHub
 1. Update [the SECURITY.md file on master](https://github.com/apache/trafficcontrol/blob/master/SECURITY.md) for the latest release. Generally, we support the latest minor version of the latest two major versions. For example, see [PR #4805](https://github.com/apache/trafficcontrol/pull/4805).
 
 ##### Announcement Email Template
