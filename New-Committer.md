@@ -17,11 +17,11 @@ Based on: https://community.apache.org/newcommitter.html#committer-done-template
 > Please subscribe to the Traffic Control security mailing list so you
 > can participate in vulnerability discussions:
 > security@trafficcontrol.apache.org
-> \<https://lists.apache.org/list.html?security@trafficcontrol.apache.org>
+> \<[https://lists.apache.org/list.html?security@trafficcontrol.apache.org](https://lists.apache.org/list.html?security@trafficcontrol.apache.org)>
 > 
 > You have commit access to
-> \<https://gitbox.apache.org/repos/asf?p=trafficcontrol.git>, though we
-> work with \<https://github.com/apache/trafficcontrol>, which GitBox
+> \<[https://gitbox.apache.org/repos/asf?p=trafficcontrol.git](https://gitbox.apache.org/repos/asf?p=trafficcontrol.git)>, though we
+> work with \<[https://github.com/apache/trafficcontrol](https://github.com/apache/trafficcontrol)>, which GitBox
 > mirrors. You won't have committer perms on GitHub until you link your
 > GitHub and GitBox accounts.
 > 
@@ -30,9 +30,9 @@ Based on: https://community.apache.org/newcommitter.html#committer-done-template
 > https://svn.apache.org/repos/private/committers
 > 
 > Participation in Apache Community Development
-> \<https://community.apache.org/committers/> is strongly encouraged. If
+> \<[https://community.apache.org/committers/](https://community.apache.org/committers/)> is strongly encouraged. If
 > interested, subscribe to dev@community.apache.org
-> \<https://lists.apache.org/list.html?dev@community.apache.org> to keep
+> \<[https://lists.apache.org/list.html?dev@community.apache.org](https://lists.apache.org/list.html?dev@community.apache.org)> to keep
 > track of what the community is doing.
 > 
 > If you have any questions during this phase, then please see the
