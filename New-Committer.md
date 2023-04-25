@@ -44,9 +44,8 @@ Based on: https://community.apache.org/newcommitter.html#committer-done-template
 > 
 > Naturally, if you don't understand anything be sure to ask us on the
 > Traffic Control dev mailing list.
-> Documentation is maintained by volunteers and hence can be out-of-date
-> and incomplete - If you see any out-of-date or incomplete
-> documentation, please PR a fix:
+>
+> Apache community documentation is maintained by volunteers and hence can be out-of-date and incomplete - If you see any out-of-date or incomplete documentation, please PR a fix:
 > - https://github.com/apache/www-site/blob/main/content/dev/index.md
 > - https://github.com/apache/infrastructure-website/blob/master/content/pages/new-committers-guide.md
 > - https://github.com/apache/incubator/blob/master/pages/guides/committer.ad
