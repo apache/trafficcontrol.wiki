@@ -111,3 +111,25 @@ Varnish will need to be configured to listen on the backend IP with proxy enable
 ```
 varnishd -a :80 -a :8443,PROXY
 ```
+
+### sni.yaml
+
+From [snidotyaml.go](https://github.com/apache/trafficcontrol/blob/master/lib/go-atscfg/snidotyaml.go):
+
+- only `http2` and `valid_tls_versions_in` are used with each server FQDN
+
+Hitch does not support specifying HTTP/2 or TLS version based on domain. It is only defined on all IPs used.
+
+Example:
+
+```
+frontend {
+    ...
+}
+
+alpn-protos = "h2, http/1.1"
+tls-protos = TLSv1.2 TLSv1.3
+
+```
+
+So, It is either supported for all domains on the cache server or not.
