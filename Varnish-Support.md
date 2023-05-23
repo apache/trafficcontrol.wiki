@@ -133,3 +133,133 @@ tls-protos = TLSv1.2 TLSv1.3
 ```
 
 So, It is either supported for all domains on the cache server or not.
+
+### logging.yaml
+
+For this configuration file there are three parts formats, filters and log files. All of them can be done using [`varnishncsa`](https://varnish-cache.org/docs/trunk/reference/varnishncsa.html) with some differences.
+
+#### Format
+
+ATS supports aggregating logs for a period of time which Varnish does not support. But according to [loggingdotyaml.go](https://github.com/apache/trafficcontrol/blob/master/lib/go-atscfg/loggingdotyaml.go) it is not used so only mapping from log fields from ATS to Varnish and using `-F` flag with `varnishncsa`.
+
+Example:
+
+```yaml
+formats:
+- name: examplefmt
+  format: '%<chi> , %<pssc>'
+```
+
+Using `varnishncsa`:
+
+```
+varnishncsa -F "%h , %s"
+```
+
+#### Filter
+
+There are some differences between how ATS filter logs and how filtering works with Varnish:
+
+- It allows specifying multiple operands as comma separated values (e.g. `1,2,3`, `POST,GET`) which isn't supported in Varnish But it can be simplified to multiple expressions with `or` in case of accept and `and not` in case of reject.
+- `wipe_field_value` has no direct mapping to Varnish.
+- It supports specifying IP range to match against which Varnish also doesn't support.
+- It supports comparing strings case-insensitive for specific filters, which Varnish doesn't support directly but it can do all matching case-insensitive by using `-C` flag. For specific filter there is no direct way but it can be specified with `(?i)` regex matching.
+
+Example:
+
+```yaml
+filters:
+- name: examplefilter
+  action: accept
+  condition: cqhm MATCH POST,PUT
+```
+
+Using `varnishncsa`:
+
+```
+varnishncsa -q 'ReqMethod eq POST or ReqMethod eq PUT'
+```
+
+#### Log Fields 
+
+The way `varnishncsa` works is in three modes backend mode, client mode or both. Fields related to client connections only show up in client mode and fields related to backend connections only show up in Backend mode (using both modes just outputs two log lines for each mode). So log lines can't have fields for both client and backend at the same time (it will show `-` for the field that it can't output). ATS doesn't work like that so it can have fields with details throughout the session with no problem.
+
+So, for example to get the response code returned to user from server and to server from origin it can specified in ATS as follows:
+
+```yaml
+formats:
+- name: responses
+  format: '%<pssc> , %<sssc>'
+```
+
+Trying that with `varnishncsa`:
+
+```console
+$ varnishncsa -bc -F "%{VSL:RespStatus}x %{VSL:BerespStatus}x"
+- 200
+200 -
+```
+
+It returns two log lines containing the response from either the origin or the cache server but not both. There is no current solution to that so either specify the needed fields and run in backend and client modes with `%{Varnish:side}x` to distinguish between which log line belongs to what mode or for each log file in ATS it gets mapped to two log files one logging backend fields and the other logging client fields.
+
+This shouldn't be a problem with filtering because VSL queries by default filter on all steps of the transaction as mentioned [here](https://varnish-cache.org/docs/trunk/reference/vsl-query.html#record-selection-criteria).
+
+For mapping log fields from ATS to Varnish they can be grouped into three categories:
+
+- Fields with direct mapping like request method and status codes.
+- Fields in ATS that either returns different format from its Varnish equivalent or doesn't have an equivalent field but could be synthesized form VCL code using `std.log("key:value")` and using `%{VCL_Log:key}` to get the `value`. For example fields related to SSL, some of them can be generated using `vmod_proxy` with `std.log()`.
+- Fields that can't be mapped to Varnish like proxy UUID which is the UUID for the running ATS process.
+
+#### Log Files
+
+Differences between ATS and Varnish logging:
+
+- `varnishncsa` doesn't support writing binary logs so only ascii logs can be used.
+- `varnishncsa` doesn't support log rotation so `logrotate` can be used.
+- multiple `varnishncsa` daemons will be running for each log file as it only supports writing to one file.
+
+For example `logging.yaml` file:
+
+```yaml
+logging:
+  filters:
+  - name: examplefilter
+    action: accept
+    condition: cqhm MATCH POST,PUT
+  formats:
+  - name: examplefmt
+    format: '%<chi> , %<pssc>'
+  logs:
+  - filename: example.log
+    format: examplefmt
+    filters:
+    - examplefilter
+    rolling_enabled: log.roll.size
+    rolling_size_mb: 80
+```
+
+`varnishncsa` command would be:
+
+```
+varnishncsa -q 'ReqMethod eq POST or ReqMethod eq PUT' \
+-F "%h , %s" \
+-w /var/log/varnish/example.log -a -D
+```
+
+`logrotate` config would be:
+
+```
+/var/log/varnish/example.log {
+  rotate 7
+  compress
+  size 80M
+  postrotate
+    systemctl -q is-active varnishncsa.service || exit 0
+    systemctl reload varnishncsa.service
+  endscript
+}
+```
+
+Note that paths used and `logrotate` configuration are specified in `records.config`.
+Also `logrotate` doesn't rotate in a less than daily period so `rolling_interval_sec` might be discarded.
+
