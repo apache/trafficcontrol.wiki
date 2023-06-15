@@ -216,7 +216,7 @@ For mapping log fields from ATS to Varnish they can be grouped into three catego
 
 Differences between ATS and Varnish logging:
 
-- `varnishncsa` doesn't support writing binary logs so only ascii logs can be used.
+- `varnishncsa` doesn't support writing binary logs so only ascii logs can be used. `varnishlog` supports binary logs but cannot be formatted. so, if used, `varnichncsa` will need to consume its logs to output ascii logs with proper formatting.
 - `varnishncsa` doesn't support log rotation so `logrotate` can be used.
 - multiple `varnishncsa` daemons will be running for each log file as it only supports writing to one file.
 
