@@ -265,3 +265,19 @@ varnishncsa -q 'ReqMethod eq POST or ReqMethod eq PUT' \
 Note that paths used and `logrotate` configuration are specified in `records.config`.
 Also `logrotate` doesn't rotate in a less than daily period so `rolling_interval_sec` might be discarded.
 
+### volume.config
+
+From [volumedotconfig.go](https://github.com/apache/trafficcontrol/blob/master/lib/go-atscfg/volumedotconfig.go):
+
+- volume size is irrelevant.
+- it is used to separate different storage types with different volume IDs.
+
+So, instead of mapping volume IDs 1,2 and 3 to Drive, RAM Drive and SSD Drive a prefix could be added to each storage used in `varnishd` options.
+
+Example:
+
+```
+varnishd -s d0=file,/dev/vda -s d1=file,/dev/vdb -s r0=malloc -s s0=file,/dev/vdc -s s1=file,/dev/vdd
+```
+
+Prefix d for Drive, r for RAM and s for SSD.
