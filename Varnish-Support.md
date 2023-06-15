@@ -317,3 +317,28 @@ sub vcl_backend_response {
     }
 }
 ```
+
+### storage.config
+
+From [storagedotconfig.go](https://github.com/apache/trafficcontrol/blob/master/lib/go-atscfg/storagedotconfig.go):
+
+- RAM Drives uses path to drive which Varnish doesn't support with malloc. So, either use malloc with the same size as the RAM Drive or treat it as a file storage.
+
+Example `storage.config`:
+
+```
+/dev/vda volume=1
+/dev/vdb volume=1
+/dev/vdc volume=2 <- RAM Drive
+```
+
+to match it with `varnishd`:
+
+```
+varnishd -s d1=file,/dev/vda -s d2=file,/dev/vdb -s r0=file,/dev/vdc
+```
+
+Notes:
+
+- to apply storage changes to Varnish instance, systemctl will be reloaded to register new changes in varnish service unit file with `systemctl daemon-reload` and `varnishd` will be restarted `systemctl restart varnish.service`.
+- another option to handle Varnish storage is VMOD [slash](https://gitlab.com/uplex/varnish/slash) which offers more configuration.
