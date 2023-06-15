@@ -134,6 +134,8 @@ tls-protos = TLSv1.2 TLSv1.3
 
 So, It is either supported for all domains on the cache server or not.
 
+`varnishd` will need to be configured with `-p feature=+http2` option to enable HTTP/2 support.
+
 ### logging.yaml
 
 For this configuration file there are three parts formats, filters and log files. All of them can be done using [`varnishncsa`](https://varnish-cache.org/docs/trunk/reference/varnishncsa.html) with some differences.
