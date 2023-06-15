@@ -281,3 +281,39 @@ varnishd -s d0=file,/dev/vda -s d1=file,/dev/vdb -s r0=malloc -s s0=file,/dev/vd
 ```
 
 Prefix d for Drive, r for RAM and s for SSD.
+
+### hosting.config
+
+From [hostingdotconfig.go](https://github.com/apache/trafficcontrol/blob/master/lib/go-atscfg/hostingdotconfig.go):
+
+- RAM is used to store content form origins if RAM Drive is used.
+- any other content is stored on Drive or RAM if Drive is not used.
+
+VMOD `selector` can be used as mentioned in [cache.config](https://github.com/apache/trafficcontrol/wiki/Varnish-Support#cacheconfig) with `std`, `var` and `random`:
+
+```vcl
+import var;
+import std;
+import random;
+import selector;
+
+...
+
+sub vcl_backend_response {
+    if (origins.match(beresp.backend.name)) {
+        var.set_int("r", std.integer(std.round(std.random(0, 2)), 0));
+        if (var.get_int("r") == 0) {
+            beresp.storage = storage.r0;
+        }
+        else if (var.get_int("r") == 1) {
+            beresp.storage = storage.r1;
+        }
+        else {
+            beresp.storage = storage.r2;
+        }
+    }
+    else {
+        # same for non origin content with Drive storage
+    }
+}
+```
