@@ -342,3 +342,9 @@ Notes:
 
 - to apply storage changes to Varnish instance, systemctl will be reloaded to register new changes in varnish service unit file with `systemctl daemon-reload` and `varnishd` will be restarted `systemctl restart varnish.service`.
 - another option to handle Varnish storage is VMOD [slash](https://gitlab.com/uplex/varnish/slash) which offers more configuration.
+
+### plugin.config
+
+`plugin.config` is mainly responsible for loading plugins to ATS at runtime. For the list of [stable plugins](https://docs.trafficserver.apache.org/admin-guide/plugins/index.en.html#stable-plugins) a lot of them are either supported natively in VCL like `Header Rewrite` or `Regex Remap` and some are available as VMODs like `AWS S3 Authentication` as [`awsrest`](https://github.com/xcir/libvmod-awsrest) (see [VMODs](https://varnish-cache.org/vmods/) for more info) while some are not implemented.
+
+For plugins used in Traffic Control the equivalent VMOD will be imported and configured the same or by using VCL to have the same effect.
