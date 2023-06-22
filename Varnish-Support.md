@@ -348,3 +348,164 @@ Notes:
 `plugin.config` is mainly responsible for loading plugins to ATS at runtime. For the list of [stable plugins](https://docs.trafficserver.apache.org/admin-guide/plugins/index.en.html#stable-plugins) a lot of them are either supported natively in VCL like `Header Rewrite` or `Regex Remap` and some are available as VMODs like `AWS S3 Authentication` as [`awsrest`](https://github.com/xcir/libvmod-awsrest) (see [VMODs](https://varnish-cache.org/vmods/) for more info) while some are not implemented.
 
 For plugins used in Traffic Control the equivalent VMOD will be imported and configured the same or by using VCL to have the same effect.
+
+### parent.config
+
+This configuration file is mainly about cache hierarchy and how requests are sent to parent cache servers and origins.
+The list of Parent cache servers are exhausted first before request is sent to the origin. 
+
+The algorithm used for selecting parents is defined by `round_robin` and the relation between primary parents and secondary parents is controlled by `secondary_mode` in case of consistent hash algorithm.
+
+For defining and using parent servers VMOD [`director`](https://varnish-cache.org/docs/trunk/reference/vmod_directors.html) is used.
+`round_robin` field can be one of five algorithms:
+- `true` and `strict` which are replaced with `round_robin` director.
+- `false` which could be replaced with `random` director.
+- `consistent_hash` which is replaced with `shard` director.
+- `latched` which is replaced with `fallback` director.
+
+Since the request is sent to origin if no parent is healthy, all directors will be used with the origin backend in a `fallback` director.
+
+```vcl
+backend be1 {
+    .host = "parent1.example.com";
+    .port = "80";
+}
+backend be2 {
+    .host = "parent2.example.com";
+    .port = "80";
+}
+
+backend be3 {
+    .host = "origin.example.com";
+    .port = "80";
+}
+
+sub vcl_init {
+    new dir = directors.round_robin();
+    dir.add_backend(be1);
+    dir.add_backend(be2);
+
+    new fdir = directors.fallback();
+    fdir.add_backend(dir.backend());
+    fdir.add_backend(be3);
+}
+```
+
+For `secondary_mode` there are only two options used in ATC:
+
+- `0` which chooses a server from the parent list then exhaust the secondary parent list if the parent is down then revert to the parent list if no secondary is available.
+There is no straightforward way to do that in VCL but with parameter manipulation of the `shard` director it might be achievable.
+
+```vcl
+sub vcl_init {
+    new primary = directors.shard();
+    primary.add_backend(be1);
+    primary.add_backend(be2);
+
+    new secondary = directors.shard();
+    secondary.add_backend(be3);
+
+    new fdir = directors.fallback();
+    fdir.add_backend(secondary.backend(resolve=LAZY));
+    fdir.add_backend(primary.backend(resolve=LAZY));
+    fdir.add_backend(be4);
+}
+
+sub vcl_recv {
+    // healthy=IGNORE to get the primary backend even if unhealthy to decide whether to skip parent director or not.
+    set req.backend_hint = primary.backend(healthy=IGNORE, resolve=NOW);
+    if(!std.healthy(primary.backend(healthy=IGNORE, resolve=NOW))) {
+        // use fallback director to exhaust secondary list then primary then go to origin.
+        set req.backend_hint = fdir.backend();
+    }
+}
+
+```
+
+- `1` which exhausts parents list then secondary parents list then goes to the origin.
+
+It could be done like this:
+
+```vcl
+sub vcl_init {
+    ...
+
+    new fdir = directors.fallback();
+    fdir.add_backend(primary.backend(resolve=LAZY));
+    fdir.add_backend(secondary.backend(resolve=LAZY));
+    fdir.add_backend(be4);
+}
+
+sub vcl_recv {
+    set req.backend_hint = fdir.backend();
+}
+
+```
+
+`resolve=LAZY` is used so [`shard_param`](https://varnish-cache.org/docs/trunk/reference/vmod_directors.html#new-xshard-param-directors-shard-param) could be used to change backend parameters after backend is assigned to the request.
+
+`parent_retry` field is related to using different backend based on response code from chosen parent. `unavailable_server_retry` marks the backend as unhealthy which is not achievable from VCL, while `simple_retry` is for retrying a different backend after a certain response is returned which there is no documentation on changing backends after request is sent. So, all fields related to `parent_retry` might not be used.
+
+`qstring` is used for including the query string with the URL as the hash key. It can be removed by using VMOD [`querystring`](https://github.com/Dridi/libvmod-querystring) or by just using `regsuball` to remove it from the URL using regular expression.
+
+`go_direct` will result in not including the parent directors in a `fallback` director but only include the origins. And `parent_is_proxy` will determine if `go_direct` is used.
+
+Example line in `parent.config`:
+
+```
+dest_domain=origin.example.com port=80 parent="parent1.example.com:80|1.0;parent2.example.com:80" round_robin=strict
+```
+
+Similar VCL:
+
+```vcl
+import directors;
+
+probe default {
+    .url = "/";
+    .timeout = 1s;
+    .interval = 4s;
+    .window = 5;
+    .threshold = 3;
+}
+
+backend be1 {
+    .host = "parent1.example.com";
+    .port = "80";
+    .probe = default;
+}
+backend be2 {
+    .host = "parent2.example.com";
+    .port = "80";
+    .probe = default;
+}
+
+backend origin {
+    .host = "origin.example.com";
+    .port = "80";
+    .probe = default;
+}
+
+sub vcl_init {
+    new parents = directors.round_robin();
+    parents.add_backend(be1);
+    parents.add_backend(be2);
+
+    new fdir = directors.fallback();
+    fdir.add_backend(parents.backend());
+    fdir.add_backend(origin);
+
+}
+
+sub vcl_recv {
+    // if remap rule for example.com to go to origin.example.com
+    if (req.http.host == "example.com") {
+        set req.backend_hint = fdir.backend();
+    }
+}
+```
+
+Notes:
+
+- Nesting directors (especially `shard` directors) is not well documented so some assumptions might not hold true.
+- Backends health check will be done using probes and not with responses returned from the backend.
