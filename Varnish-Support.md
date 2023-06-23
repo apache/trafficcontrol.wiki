@@ -509,3 +509,16 @@ Notes:
 
 - Nesting directors (especially `shard` directors) is not well documented so some assumptions might not hold true.
 - Backends health check will be done using probes and not with responses returned from the backend.
+- Not all directors support adding weights to backends. Only `random`, `hash` and `shard` directors.
+
+### strategies.yaml
+
+This configuration file is very similar to `parent.config` and is used to define cache hierarchy with failover cache servers.
+
+Some notable differences between how parents are chosen in `parent.config` and `strategies.yaml`:
+
+- `strategies.yaml` have one more algorithm for choosing parents which is `first_live` which is similar to `latched` but it does not use the parent used in previous transaction. Both can be used with `fallback` director with `sticky` option to determine if it is similar to `latched` of `first_live`
+- `health_check_url` is used to specify the URL for checking parent health. Varnish uses the backend defined host and can't be configured to check backend health using another IP for example.
+- Varnish doesn't support alternating between directors, So, `ring_mode` might be discarded.
+- `cache_peer_result` can be configured the same way as [`cache.config`](#cacheconfig) to cache only from certain backends.
+- `hash_key` has more options all related to certain parts of the requested URL, it can be configured to use only needed parts of the URL using `regsuball()` and passed to [`dir.key()`](https://varnish-cache.org/docs/trunk/reference/vmod_directors.html#int-xshard-key-string).
