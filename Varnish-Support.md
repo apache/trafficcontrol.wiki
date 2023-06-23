@@ -522,3 +522,9 @@ Some notable differences between how parents are chosen in `parent.config` and `
 - Varnish doesn't support alternating between directors, So, `ring_mode` might be discarded.
 - `cache_peer_result` can be configured the same way as [`cache.config`](#cacheconfig) to cache only from certain backends.
 - `hash_key` has more options all related to certain parts of the requested URL, it can be configured to use only needed parts of the URL using `regsuball()` and passed to [`dir.key()`](https://varnish-cache.org/docs/trunk/reference/vmod_directors.html#int-xshard-key-string).
+
+### records.config
+
+This configuration file sets global variables that control how the cache server operates. Mapping its fields to Varnish will require changes to different components including but not limited to: `varnishd` options, the configuration of directors used, how `logrotate` configuration will be applied and general cache server operation.
+
+Support for this fields in Varnish will be added throughout the development of this project.
