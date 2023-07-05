@@ -528,3 +528,18 @@ Some notable differences between how parents are chosen in `parent.config` and `
 This configuration file sets global variables that control how the cache server operates. Mapping its fields to Varnish will require changes to different components including but not limited to: `varnishd` options, the configuration of directors used, how `logrotate` configuration will be applied and general cache server operation.
 
 Support for this fields in Varnish will be added throughout the development of this project.
+
+### remap.config
+
+This configuration file is used to specify which origin is used with the request URL. As mentioned in `parent.config` and `strategies.yaml`, the origin will be added as the last backend to a fallback director.
+
+From [remapdotconfig.go](https://github.com/apache/trafficcontrol/blob/master/lib/go-atscfg/remapdotconfig.go) there are also some plugins used with remap lines:
+
+- `DSCP` is set using either `dscp_remap` or `header_rewrite` which can be done with [`std.set_ip_tos()`](https://varnish-cache.org/docs/trunk/reference/vmod_std.html#void-set-ip-tos-int-tos).
+- Other header rewrites could be done by changing `req.http.*` fields.
+- URI Signing is not implemented in Varnish.
+- Manipulating URL with `regex_remap` could be done with `regsuball()`.
+- For `cachekey` plugin, [`hash_data()`](https://varnish-cache.org/docs/trunk/users-guide/vcl-hashing.html) can be used to specify which part of the request will be used as the cache key.
+- Range requests utilize some plugins to store parts of the response like `slice` and `cache_range_requests`, this cannot be done in Varnish as the response is either cached or not. Also, Range requests can be enabled in Varnish with [`http_range_support`](https://varnish-cache.org/docs/trunk/reference/varnishd.html#http-range-support) (it is on by default).
+- `fq_pacing` limits a TCP connection bandwidth, which does not seem to be implemented in Varnish.
+
