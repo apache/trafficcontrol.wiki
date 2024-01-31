@@ -287,6 +287,14 @@ Regards,
 1. Confirm one last time that there are no [critical issues](https://github.com/apache/trafficcontrol/labels/critical).
 1. Create or Update release notes (GitHub) using the version notes in CHANGELOG.md.
 1. Create a new release on Github using the `misc/release.pl` script.
+   ```shell
+   # Note this should be run from the repository's root.
+
+   # This will print a summary and ask for confirmation that you
+   # want to continue with the release.
+   ./misc/release.pl --gpg-key="$KEYID" --release-no=RELEASE-3.1.0 cut
+   ```
+
 1. For the new release, push the release tag as follows: 
    ```shell
    git checkout RELEASE-3.1.0
