@@ -199,7 +199,7 @@ Now everything is in place so that a <abbr title="Release Candidate">RC</abbr> c
     svn co -N https://dist.apache.org/repos/dist/dev/trafficcontrol
 	cd trafficcontrol
     mkdir -p 3.1.0/RC0
-    mv /path/to/apache-trafficcontrol-3.1.0.tar.gz.* ./3.1.0/RC0 # Should be 3 files: tgz, b2, sha512, asc
+    mv /path/to/apache-trafficcontrol-3.1.0.tar.gz.* ./3.1.0/RC0 # Should be 4 files: tgz, b2, sha512, asc
     svn add  3.1.0 # (or svn add RC0 if 3.1.0 is already added)
     svn status   # Confirm files are added to working area
     svn commit --username "$ASF_USERNAME" -m "apache-trafficcontrol-3.1.0-RC0"
